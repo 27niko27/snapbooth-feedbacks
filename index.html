@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SnapBooth — Customer Validation Survey & Live Results | Kutaisi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .brand-font {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+    .hero-gradient {
+      background:
+        radial-gradient(circle at 12% 20%, rgba(99, 102, 241, 0.12), transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(244, 63, 94, 0.12), transparent 42%),
+        linear-gradient(to bottom, #ffffff, #f8fafc);
+    }
+    /* Custom Range Slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #f43f5e);
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
+      border: 2px solid #ffffff;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #f43f5e);
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
+      border: 2px solid #ffffff;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-in {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
+
+  <!-- Sticky Top Header & Mode Switcher -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-lg border-b border-slate-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-2.5 group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-rose-500 flex items-center justify-center text-white shadow-md shadow-indigo-500/20 group-hover:scale-105 transition">
+            <i class="fa-solid fa-camera-retro text-base"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="brand-font text-lg sm:text-xl font-bold text-slate-900 tracking-tight">SnapBooth</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Kutaisi Pilot
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500">One Capture, Two Kinds of Memories</p>
+          </div>
+        </a>
+
+        <a href="index.html" class="sm:hidden text-xs font-semibold text-indigo-600 hover:text-indigo-700 px-3 py-1.5 rounded-lg bg-indigo-50">
+          ← Main Site
+        </a>
+      </div>
+
+      <!-- Mode Switcher Tabs + Back Link -->
+      <div class="flex items-center gap-2">
+        <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl border border-slate-200/80 w-full sm:w-auto">
+          <button id="modeBtn-survey" onclick="switchMode('survey')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-clipboard-check text-rose-500"></i>
+            <span>Customer Survey</span>
+          </button>
+          <button id="modeBtn-results" onclick="switchMode('results')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-chart-column text-indigo-600"></i>
+            <span>Class Report Results</span>
+            <span id="headerResponseCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-700">8</span>
+          </button>
+        </div>
+
+        <a href="index.html" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 transition">
+          <i class="fa-solid fa-arrow-left text-[11px]"></i>
+          <span>Portal</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       VIEW 1: CUSTOMER VALIDATION SURVEY FORM
+  ====================================================================== -->
+  <main id="view-survey" class="flex-1">
+    <!-- Hero Intro -->
+    <section class="hero-gradient border-b border-slate-200/70">
+      <div class="max-w-3xl mx-auto px-4 sm:px-6 py-7 sm:py-10 text-center space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 border border-rose-200/80 text-rose-700 text-xs font-semibold">
+          <i class="fa-solid fa-sparkles"></i>
+          <span>Help Shape SnapBooth in Kutaisi • Takes 60 Seconds</span>
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-bold text-slate-900 tracking-tight">
+          Tell Us What You Think & Get <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-rose-500">15% Off</span> Launch!
+        </h1>
+        <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+          We're launching instant-print + QR shared gallery photo booths for students, birthdays, and events in Kutaisi. Rate our website and tell us if our packages match your budget.
+        </p>
+      </div>
+    </section>
+
+    <!-- Survey Form Container -->
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <form id="validationForm" onsubmit="handleSurveySubmit(event)" class="space-y-6">
+
+        <!-- CARD 1: RESPONDENT PROFILE -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-xs flex items-center justify-center">1</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">About You</h2>
+              <p class="text-xs text-slate-500">Helps us understand which Kutaisi community group you represent</p>
+            </div>
+          </div>
+
+          <!-- Role / Segment Selector -->
+          <div class="space-y-2">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-800">
+              Which best describes you? <span class="text-rose-500">*</span>
+            </label>
+            <div id="roleOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Age Group Selector -->
+          <div class="space-y-2">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-800">
+              Your Age Group <span class="text-rose-500">*</span>
+            </label>
+            <div id="ageOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 2: WEBSITE & CONCEPT RATING -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+            <span class="w-7 h-7 rounded-lg bg-violet-50 text-violet-600 font-bold text-xs flex items-center justify-center">2</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Website & Concept Review</h2>
+              <p class="text-xs text-slate-500">Rate your experience exploring the SnapBooth QR gallery & site</p>
+            </div>
+          </div>
+
+          <!-- Interactive 1-5 Star Rating -->
+          <div class="space-y-2">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-800">
+              How much do you like the SnapBooth website & shared QR album idea? <span class="text-rose-500">*</span>
+            </label>
+            <div class="flex flex-wrap items-center gap-3 bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+              <div id="starContainer" class="flex items-center gap-2">
+                <button type="button" onclick="setStarRating(1)" class="star-btn p-2 text-2xl sm:text-3xl text-slate-300 hover:scale-110 transition" aria-label="1 Star">
+                  <i class="fa-solid fa-star"></i>
+                </button>
+                <button type="button" onclick="setStarRating(2)" class="star-btn p-2 text-2xl sm:text-3xl text-slate-300 hover:scale-110 transition" aria-label="2 Stars">
+                  <i class="fa-solid fa-star"></i>
+                </button>
+                <button type="button" onclick="setStarRating(3)" class="star-btn p-2 text-2xl sm:text-3xl text-slate-300 hover:scale-110 transition" aria-label="3 Stars">
+                  <i class="fa-solid fa-star"></i>
+                </button>
+                <button type="button" onclick="setStarRating(4)" class="star-btn p-2 text-2xl sm:text-3xl text-slate-300 hover:scale-110 transition" aria-label="4 Stars">
+                  <i class="fa-solid fa-star"></i>
+                </button>
+                <button type="button" onclick="setStarRating(5)" class="star-btn p-2 text-2xl sm:text-3xl text-slate-300 hover:scale-110 transition" aria-label="5 Stars">
+                  <i class="fa-solid fa-star"></i>
+                </button>
+              </div>
+              <span id="starLabel" class="text-xs sm:text-sm font-semibold text-slate-500">Tap a star to rate (1–5)</span>
+            </div>
+          </div>
+
+          <!-- Quick-Select Liked Features -->
+          <div class="space-y-2">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-800">
+              What do you like MOST about SnapBooth? <span class="text-slate-400 font-normal">(Select all that apply)</span>
+            </label>
+            <div id="featureTags" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 3: PURCHASE INTENT & BOOTH PREFERENCE -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+            <span class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs flex items-center justify-center">3</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Would You Use SnapBooth?</h2>
+              <p class="text-xs text-slate-500">Real demand validation for our Kutaisi pilot launch</p>
+            </div>
+          </div>
+
+          <!-- Purchase Intent -->
+          <div class="space-y-2">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-800">
+              Would you use or rent SnapBooth for an upcoming event or on campus? <span class="text-rose-500">*</span>
+            </label>
+            <div id="intentOptions" class="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Booth Setup Preference -->
+          <div class="space-y-2">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-800">
+              Which booth setup interests you more? <span class="text-rose-500">*</span>
+            </label>
+            <div id="boothPrefOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 4: PRICING VALIDATION (ALIGNED WITH SLIDE 5 & SLIDE 8) -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+            <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 font-bold text-xs flex items-center justify-center">4</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Are Our Proposed Prices Good?</h2>
+              <p class="text-xs text-slate-500">Compare our proposed Kutaisi rates before we finalize pricing</p>
+            </div>
+          </div>
+
+          <!-- Quick Reference Summary Box of Proposed Kutaisi Packages -->
+          <div class="bg-slate-900 text-white rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-300">Proposed Kutaisi Packages Reference</span>
+              <span class="text-[11px] text-slate-400">Currency: GEL (₾)</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left">
+              <div class="p-2.5 rounded-lg bg-slate-800/90 border border-slate-700/80">
+                <p class="text-[11px] text-amber-300 font-semibold">Campus Booth</p>
+                <p class="text-base font-extrabold mt-0.5">5 ₾ <span class="text-[10px] font-normal text-slate-400">/ session</span></p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Walk-up prints + QR</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-800/90 border border-slate-700/80">
+                <p class="text-[11px] text-sky-300 font-semibold">Student Package</p>
+                <p class="text-base font-extrabold mt-0.5">250 ₾ <span class="text-[10px] font-normal text-slate-400">/ 2 hrs</span></p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Prints + QR gallery</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-800/90 border border-rose-500/50">
+                <p class="text-[11px] text-rose-300 font-semibold">Classic Event</p>
+                <p class="text-base font-extrabold mt-0.5">350 ₾ <span class="text-[10px] font-normal text-slate-400">/ 3 hrs</span></p>
+                <p class="text-[10px] text-slate-400 mt-0.5">+ Basic custom frame</p>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-800/90 border border-slate-700/80">
+                <p class="text-[11px] text-violet-300 font-semibold">Premium Event</p>
+                <p class="text-base font-extrabold mt-0.5">450 ₾ <span class="text-[10px] font-normal text-slate-400">/ 4 hrs</span></p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Full custom + extra prints</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price Verdict -->
+          <div class="space-y-2">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-800">
+              How do you feel about these proposed prices? <span class="text-rose-500">*</span>
+            </label>
+            <div id="priceVerdictOptions" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Most Likely Package Choice -->
+          <div class="space-y-2">
+            <label class="block text-xs sm:text-sm font-semibold text-slate-800">
+              Which package would you most likely choose? <span class="text-rose-500">*</span>
+            </label>
+            <div id="packageChoiceOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Willingness to Pay Slider (100 - 600 GEL) -->
+          <div class="space-y-2 bg-slate-50 border border-slate-200/80 rounded-xl p-4">
+            <div class="flex items-center justify-between gap-2">
+              <label for="wtpSlider" class="text-xs sm:text-sm font-semibold text-slate-800">
+                What is a fair price you would pay for a 2-hour event rental?
+              </label>
+              <span id="wtpDisplay" class="px-3 py-1 rounded-lg bg-indigo-600 text-white font-extrabold text-sm shrink-0">
+                250 ₾
+              </span>
+            </div>
+            <input id="wtpSlider" type="range" min="100" max="600" step="10" value="250"
+              oninput="updateWtpDisplay(this.value)" class="w-full my-2" />
+            <div class="flex justify-between text-[11px] font-medium text-slate-500">
+              <span>100 ₾ (Budget)</span>
+              <span>250 ₾ (Student Target)</span>
+              <span>400 ₾</span>
+              <span>600 ₾ (Premium)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 5: OPEN FEEDBACK & EARLY-BIRD DISCOUNT -->
+        <section class="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex items-center gap-2.5 border-b border-slate-100 pb-3.5">
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 font-bold text-xs flex items-center justify-center">5</span>
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900">Your Suggestions & Launch Discount</h2>
+              <p class="text-xs text-slate-500">Tell us how to make SnapBooth unforgettable</p>
+            </div>
+          </div>
+
+          <div>
+            <label for="openComment" class="block text-xs sm:text-sm font-semibold text-slate-800 mb-1.5">
+              What would make SnapBooth a must-have at your event, or what almost stopped you from booking?
+            </label>
+            <textarea id="openComment" rows="3" placeholder="e.g. Props like funny glasses, custom university frame templates, or sharing directly to Instagram Stories..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 focus:outline-none text-sm text-slate-800 placeholder-slate-400 transition"></textarea>
+          </div>
+
+          <!-- Optional Contact for 15% Early-Bird Discount -->
+          <div class="rounded-xl bg-gradient-to-r from-indigo-50 via-violet-50 to-rose-50 border border-indigo-200/70 p-4 space-y-3">
+            <div class="flex items-start gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-white text-rose-500 flex items-center justify-center shadow-sm shrink-0 mt-0.5">
+                <i class="fa-solid fa-gift"></i>
+              </div>
+              <div>
+                <h3 class="text-xs sm:text-sm font-bold text-slate-900">Want 15% Off When We Launch in Kutaisi? (Optional)</h3>
+                <p class="text-xs text-slate-600">Leave your name and Instagram or phone number to unlock early-bird pilot pricing.</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="leadName" type="text" placeholder="Your Name (e.g. Mariam)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs sm:text-sm text-slate-800" />
+              <input id="leadContact" type="text" placeholder="Instagram (@handle) or Phone (+995...)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs sm:text-sm text-slate-800" />
+            </div>
+          </div>
+
+          <!-- Validation Error Banner -->
+          <div id="formErrorBox" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-medium flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation"></i>
+            <span id="formErrorText">Please complete all required fields marked with *.</span>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit"
+            class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-rose-500 hover:from-indigo-500 hover:to-rose-400 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition">
+            <span>Submit Feedback & Unlock Promo Code</span>
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </section>
+      </form>
+
+      <!-- THANK-YOU CONFIRMATION SCREEN (Hidden until submission) -->
+      <div id="thankYouCard" class="hidden animate-in bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 text-center shadow-lg space-y-5">
+        <div class="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center text-2xl mx-auto">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+
+        <div class="space-y-2 max-w-md mx-auto">
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700">Response Recorded!</span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Madloba! Thank You for Your Feedback</h2>
+          <p class="text-sm text-slate-600">
+            Your answers have been added to our Kutaisi market research report. Show this promo code when booking our pilot booth:
+          </p>
+        </div>
+
+        <!-- Promo Code Box -->
+        <div class="max-w-xs mx-auto p-4 rounded-2xl bg-slate-900 text-white space-y-2">
+          <p class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">15% Early-Bird Launch Code</p>
+          <div class="flex items-center justify-between bg-slate-800 px-3.5 py-2.5 rounded-xl border border-slate-700">
+            <span class="font-mono text-lg font-extrabold tracking-widest text-amber-300">KUTAISI15</span>
+            <button type="button" onclick="copyPromoCode()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold transition">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button type="button" onclick="resetSurveyForm()"
+            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition">
+            Submit Another Response
+          </button>
+          <button type="button" onclick="switchMode('results')"
+            class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-md transition">
+            View Live Class Report Results →
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       VIEW 2: CLASS REPORT RESULTS (LIVE ANALYTICS DASHBOARD)
+  ====================================================================== -->
+  <main id="view-results" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 animate-in">
+    <!-- Dashboard Header & Export Controls -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold uppercase tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Live Validation Data • Kutaisi
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1">Customer Research & Pricing Analytics</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Live summary for your Fundamentals of Entrepreneurial Business progress report.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button onclick="exportResponsesCSV()"
+          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-sm flex items-center gap-2 transition">
+          <i class="fa-solid fa-file-csv"></i>
+          <span>Export Results as CSV</span>
+        </button>
+        <button onclick="confirmResetDemoData()"
+          class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Reset Confirmation Banner (Replaces native confirm()) -->
+    <div id="resetConfirmBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <p class="text-xs sm:text-sm font-medium text-amber-900">
+        Restore the original 8 Kutaisi pilot sample responses? Any newly added test entries will be cleared.
+      </p>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="executeResetDemoData()" class="px-3.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">
+          Yes, Reset Data
+        </button>
+        <button onclick="document.getElementById('resetConfirmBanner').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 text-xs font-semibold transition">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 Summary KPI Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-400 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider">Total Responses</span>
+          <i class="fa-solid fa-users text-indigo-500"></i>
+        </div>
+        <p id="kpiTotalResponses" class="text-2xl sm:text-3xl font-extrabold text-slate-900">8</p>
+        <p class="text-[11px] text-slate-500 mt-1">Students & Kutaisi organizers</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-400 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider">Avg. Site Rating</span>
+          <i class="fa-solid fa-star text-amber-400"></i>
+        </div>
+        <p id="kpiAvgRating" class="text-2xl sm:text-3xl font-extrabold text-slate-900">4.6 <span class="text-sm font-semibold text-slate-400">/ 5</span></p>
+        <p class="text-[11px] text-emerald-600 font-medium mt-1">Strong concept appeal</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-400 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider">Purchase Intent</span>
+          <i class="fa-solid fa-bolt text-rose-500"></i>
+        </div>
+        <p id="kpiPurchaseIntent" class="text-2xl sm:text-3xl font-extrabold text-slate-900">75%</p>
+        <p class="text-[11px] text-slate-500 mt-1">"Definitely" + "Probably Yes"</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-center justify-between text-slate-400 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wider">Avg. Fair Price (2h)</span>
+          <i class="fa-solid fa-lari-sign text-emerald-500"></i>
+        </div>
+        <p id="kpiAvgWtp" class="text-2xl sm:text-3xl font-extrabold text-slate-900">265 ₾</p>
+        <p class="text-[11px] text-slate-500 mt-1">vs. 250 ₾ Student target</p>
+      </div>
+    </div>
+
+    <!-- Breakdown Charts Row -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Chart 1: Price Perception Breakdown -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Price Perception Breakdown</h2>
+          <p class="text-xs text-slate-500">How respondents reacted to 250–450 ₾ event & 5 ₾ campus prices</p>
+        </div>
+        <div id="priceBreakdownBars" class="space-y-3.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Chart 2: Most Popular Package Choice -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Most Popular Package Choice</h2>
+          <p class="text-xs text-slate-500">Which tier respondents said they would book or use</p>
+        </div>
+        <div id="packageBreakdownBars" class="space-y-3.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart 3: Top Valued Features + Segment Split -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Top Valued SnapBooth Features</h2>
+          <p class="text-xs text-slate-500">Features respondents selected as their favorite part of the service</p>
+        </div>
+        <div id="featureBreakdownBars" class="space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Respondent Segments Summary -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Respondent Segments</h2>
+          <p class="text-xs text-slate-500">Who answered the survey</p>
+        </div>
+        <div id="segmentBreakdownList" class="space-y-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Written Feedback Feed -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">Customer Comments & Suggestions</h2>
+          <p class="text-xs text-slate-500">Qualitative quotes you can cite in Slide 8 of your presentation</p>
+        </div>
+        <button onclick="switchMode('survey')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700">
+          + Add Response
+        </button>
+      </div>
+
+      <div id="commentsFeed" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span><strong>SnapBooth</strong> • Customer Validation & Market Research Portal (Kutaisi, Georgia)</span>
+      <span class="italic">“One Capture, Two Kinds of Memories”</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2">
+    <i class="fa-solid fa-circle-check text-emerald-400"></i>
+    <span id="toastText">Saved!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION & OPTION DEFINITIONS
+    // =========================================================================
+    const STORAGE_KEY = 'snapbooth_kutaisi_survey_v1';
+
+    const ROLES = [
+      { label: 'University Student', icon: 'fa-graduation-cap' },
+      { label: 'University Club Organizer', icon: 'fa-people-group' },
+      { label: 'Birthday / Private Party Host', icon: 'fa-cake-candles' },
+      { label: 'Wedding / Event Planner', icon: 'fa-ring' },
+      { label: 'Venue / Business Owner', icon: 'fa-store' }
+    ];
+
+    const AGE_GROUPS = ['15–18', '19–24', '25–32', '33–40+'];
+
+    const FEATURES = [
+      'Instant Physical Prints',
+      'QR Shared Digital Album',
+      'Custom Photo Strip Designs',
+      'Easy Website Experience',
+      'Local Kutaisi Availability'
+    ];
+
+    const INTENTS = [
+      'Definitely Yes',
+      'Probably Yes',
+      'Maybe',
+      'Probably Not',
+      'No'
+    ];
+
+    const BOOTH_PREFS = [
+      { value: 'Campus Fixed Booth (~5 ₾)', title: 'University Campus Booth', sub: '~5 ₾ walk-up session' },
+      { value: 'Event Rental Booth', title: 'Event Rental Booth', sub: 'For birthdays & parties' },
+      { value: 'Both', title: 'Both Setups', sub: 'Campus + private events' }
+    ];
+
+    const PRICE_VERDICTS = [
+      { value: 'Great Deal / Bargain', badge: 'Great Deal', color: 'emerald' },
+      { value: 'Fair & Reasonable', badge: 'Fair Price', color: 'indigo' },
+      { value: 'Slightly High', badge: 'Slightly High', color: 'amber' },
+      { value: 'Too Expensive', badge: 'Too Expensive', color: 'rose' }
+    ];
+
+    const PACKAGES = [
+      { value: 'Campus Walk-Up (5 ₾)', title: 'Campus Walk-Up', price: '5 ₾ / session' },
+      { value: 'Student Package (250 ₾)', title: 'Student Package', price: '250 ₾ / 2 hrs' },
+      { value: 'Classic Event (350 ₾)', title: 'Classic Event', price: '350 ₾ / 3 hrs' },
+      { value: 'Premium Event (450 ₾)', title: 'Premium Event', price: '450 ₾ / 4 hrs' },
+      { value: 'None / Not Sure', title: 'None / Not Sure', price: 'Just browsing' }
+    ];
+
+    // Pre-seeded realistic Kutaisi pilot responses for class demo
+    const DEFAULT_RESPONSES = [
+      {
+        id: 'seed-1',
+        timestamp: '2026-12-01 14:20',
+        role: 'University Club Organizer',
+        ageGroup: '19–24',
+        rating: 5,
+        features: ['QR Shared Digital Album', 'Instant Physical Prints', 'Local Kutaisi Availability'],
+        intent: 'Definitely Yes',
+        boothPref: 'Both',
+        priceVerdict: 'Fair & Reasonable',
+        packageChoice: 'Student Package (250 ₾)',
+        wtp: 260,
+        comment: 'Our KIU student club always struggles to gather photos after welcome nights. 250 GEL split across our club budget is super doable!',
+        name: 'Giorgi K.',
+        contact: '@giorgi_kiu'
+      },
+      {
+        id: 'seed-2',
+        timestamp: '2026-12-01 16:45',
+        role: 'Birthday / Private Party Host',
+        ageGroup: '19–24',
+        rating: 5,
+        features: ['Instant Physical Prints', 'Custom Photo Strip Designs', 'QR Shared Digital Album'],
+        intent: 'Definitely Yes',
+        boothPref: 'Event Rental Booth',
+        priceVerdict: 'Great Deal / Bargain',
+        packageChoice: 'Classic Event (350 ₾)',
+        wtp: 350,
+        comment: 'Compared to Tbilisi booths that charge 700+ lari, 350 lari for 3 hours in Kutaisi with custom birthday frames is amazing.',
+        name: 'Nini B.',
+        contact: '+995 555 12 34 56'
+      },
+      {
+        id: 'seed-3',
+        timestamp: '2026-12-02 11:10',
+        role: 'University Student',
+        ageGroup: '19–24',
+        rating: 4,
+        features: ['Instant Physical Prints', 'QR Shared Digital Album'],
+        intent: 'Probably Yes',
+        boothPref: 'Campus Fixed Booth (~5 ₾)',
+        priceVerdict: 'Fair & Reasonable',
+        packageChoice: 'Campus Walk-Up (5 ₾)',
+        wtp: 220,
+        comment: 'Would definitely use the 5 GEL campus booth with friends between lectures if it gives 2 printed strips plus digital copies.',
+        name: 'Luka M.',
+        contact: '@luka.kutaisi'
+      },
+      {
+        id: 'seed-4',
+        timestamp: '2026-12-02 13:30',
+        role: 'Wedding / Event Planner',
+        ageGroup: '25–32',
+        rating: 5,
+        features: ['Custom Photo Strip Designs', 'QR Shared Digital Album', 'Easy Website Experience'],
+        intent: 'Definitely Yes',
+        boothPref: 'Event Rental Booth',
+        priceVerdict: 'Great Deal / Bargain',
+        packageChoice: 'Premium Event (450 ₾)',
+        wtp: 450,
+        comment: 'Couples in Kutaisi love guestbooks. Having instant prints guests can stick in an album plus a QR gallery for everyone is a huge plus.',
+        name: 'Tamuna D.',
+        contact: '@tamuna_events_ge'
+      },
+      {
+        id: 'seed-5',
+        timestamp: '2026-12-02 17:05',
+        role: 'University Student',
+        ageGroup: '15–18',
+        rating: 4,
+        features: ['QR Shared Digital Album', 'Easy Website Experience'],
+        intent: 'Maybe',
+        boothPref: 'Campus Fixed Booth (~5 ₾)',
+        priceVerdict: 'Slightly High',
+        packageChoice: 'Campus Walk-Up (5 ₾)',
+        wtp: 180,
+        comment: 'For high school or freshman birthdays, a 1.5-hour mini package around 180–200 GEL would make it easier to book.',
+        name: 'Saba T.',
+        contact: ''
+      },
+      {
+        id: 'seed-6',
+        timestamp: '2026-12-02 19:40',
+        role: 'Venue / Business Owner',
+        ageGroup: '33–40+',
+        rating: 5,
+        features: ['Local Kutaisi Availability', 'Instant Physical Prints', 'Custom Photo Strip Designs'],
+        intent: 'Probably Yes',
+        boothPref: 'Event Rental Booth',
+        priceVerdict: 'Fair & Reasonable',
+        packageChoice: 'Classic Event (350 ₾)',
+        wtp: 320,
+        comment: 'We host weekend live-music nights and private banquets in Kutaisi. Putting our cafe logo on the bottom of every photo strip is great free marketing.',
+        name: 'Dato G.',
+        contact: '+995 599 88 77 66'
+      },
+      {
+        id: 'seed-7',
+        timestamp: '2026-12-03 10:15',
+        role: 'Birthday / Private Party Host',
+        ageGroup: '25–32',
+        rating: 5,
+        features: ['Instant Physical Prints', 'QR Shared Digital Album', 'Local Kutaisi Availability'],
+        intent: 'Definitely Yes',
+        boothPref: 'Event Rental Booth',
+        priceVerdict: 'Fair & Reasonable',
+        packageChoice: 'Classic Event (350 ₾)',
+        wtp: 300,
+        comment: 'Please include fun party props (glasses, signs) in the Classic package! Guests get way more excited when there are props.',
+        name: 'Ana S.',
+        contact: '@ana_sh'
+      },
+      {
+        id: 'seed-8',
+        timestamp: '2026-12-03 14:50',
+        role: 'University Student',
+        ageGroup: '19–24',
+        rating: 4,
+        features: ['Instant Physical Prints', 'Easy Website Experience'],
+        intent: 'Probably Yes',
+        boothPref: 'Both',
+        priceVerdict: 'Slightly High',
+        packageChoice: 'Student Package (250 ₾)',
+        wtp: 210,
+        comment: 'Love the website QR album preview. Tell us clearly how many prints are included in the 250 GEL Student package!',
+        name: 'Elene R.',
+        contact: '@elene.r'
+      }
+    ];
+
+    // Form State
+    const formState = {
+      role: '',
+      ageGroup: '',
+      rating: 0,
+      features: [],
+      intent: '',
+      boothPref: '',
+      priceVerdict: '',
+      packageChoice: '',
+      wtp: 250
+    };
+
+    // =========================================================================
+    // STORAGE HELPERS
+    // =========================================================================
+    function getResponses() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_RESPONSES));
+          return [...DEFAULT_RESPONSES];
+        }
+        return JSON.parse(raw);
+      } catch (e) {
+        return [...DEFAULT_RESPONSES];
+      }
+    }
+
+    function saveResponses(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {
+        console.warn('localStorage unavailable', e);
+      }
+      updateHeaderBadge();
+    }
+
+    function updateHeaderBadge() {
+      const count = getResponses().length;
+      document.getElementById('headerResponseCount').textContent = count;
+    }
+
+    // =========================================================================
+    // RENDER FORM INTERACTIVE CONTROLS
+    // =========================================================================
+    function initFormControls() {
+      // 1. Roles
+      document.getElementById('roleOptions').innerHTML = ROLES.map(r => `
+        <button type="button" onclick="selectSingle('role', '${r.label}')" data-group="role" data-val="${r.label}"
+          class="opt-btn p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-indigo-300 text-left flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 transition">
+          <i class="fa-solid ${r.icon} text-slate-400 w-4 text-center"></i>
+          <span>${r.label}</span>
+        </button>
+      `).join('');
+
+      // 2. Age Groups
+      document.getElementById('ageOptions').innerHTML = AGE_GROUPS.map(age => `
+        <button type="button" onclick="selectSingle('ageGroup', '${age}')" data-group="ageGroup" data-val="${age}"
+          class="opt-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-indigo-300 text-center text-xs sm:text-sm font-semibold text-slate-700 transition">
+          ${age}
+        </button>
+      `).join('');
+
+      // 3. Features (Multi-select)
+      document.getElementById('featureTags').innerHTML = FEATURES.map(f => `
+        <button type="button" onclick="toggleFeature('${f}')" data-feature="${f}"
+          class="feat-btn px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:border-violet-300 text-xs sm:text-sm font-medium text-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-plus text-[10px] text-slate-400"></i>
+          <span>${f}</span>
+        </button>
+      `).join('');
+
+      // 4. Purchase Intent
+      document.getElementById('intentOptions').innerHTML = INTENTS.map(intent => `
+        <button type="button" onclick="selectSingle('intent', '${intent}')" data-group="intent" data-val="${intent}"
+          class="opt-btn py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-rose-300 text-center text-xs font-semibold text-slate-700 transition">
+          ${intent}
+        </button>
+      `).join('');
+
+      // 5. Booth Preference
+      document.getElementById('boothPrefOptions').innerHTML = BOOTH_PREFS.map(b => `
+        <button type="button" onclick="selectSingle('boothPref', '${b.value}')" data-group="boothPref" data-val="${b.value}"
+          class="opt-btn p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-indigo-300 text-left transition">
+          <p class="text-xs sm:text-sm font-bold text-slate-800">${b.title}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">${b.sub}</p>
+        </button>
+      `).join('');
+
+      // 6. Price Verdict
+      document.getElementById('priceVerdictOptions').innerHTML = PRICE_VERDICTS.map(p => `
+        <button type="button" onclick="selectSingle('priceVerdict', '${p.value}')" data-group="priceVerdict" data-val="${p.value}"
+          class="opt-btn p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-indigo-300 text-center transition">
+          <p class="text-xs sm:text-sm font-bold text-slate-800">${p.badge}</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">${p.value}</p>
+        </button>
+      `).join('');
+
+      // 7. Package Choice
+      document.getElementById('packageChoiceOptions').innerHTML = PACKAGES.map(pkg => `
+        <button type="button" onclick="selectSingle('packageChoice', '${pkg.value}')" data-group="packageChoice" data-val="${pkg.value}"
+          class="opt-btn p-3 rounded-xl border border-slate-200 bg-slate-50/70 hover:border-indigo-300 text-left transition">
+          <p class="text-xs sm:text-sm font-bold text-slate-800">${pkg.title}</p>
+          <p class="text-[11px] font-semibold text-indigo-600 mt-0.5">${pkg.price}</p>
+        </button>
+      `).join('');
+    }
+
+    function selectSingle(group, value) {
+      formState[group] = value;
+      document.querySelectorAll(`[data-group="${group}"]`).forEach(btn => {
+        const isSelected = btn.getAttribute('data-val') === value;
+        if (isSelected) {
+          btn.classList.remove('border-slate-200', 'bg-slate-50/70', 'text-slate-700');
+          btn.classList.add('border-indigo-600', 'bg-indigo-50/80', 'text-indigo-950', 'ring-2', 'ring-indigo-500/20');
+        } else {
+          btn.classList.add('border-slate-200', 'bg-slate-50/70', 'text-slate-700');
+          btn.classList.remove('border-indigo-600', 'bg-indigo-50/80', 'text-indigo-950', 'ring-2', 'ring-indigo-500/20');
+        }
+      });
+    }
+
+    function toggleFeature(feature) {
+      const idx = formState.features.indexOf(feature);
+      if (idx > -1) {
+        formState.features.splice(idx, 1);
+      } else {
+        formState.features.push(feature);
+      }
+
+      document.querySelectorAll('.feat-btn').forEach(btn => {
+        const f = btn.getAttribute('data-feature');
+        const active = formState.features.includes(f);
+        const icon = btn.querySelector('i');
+        if (active) {
+          btn.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          btn.classList.add('border-violet-600', 'bg-violet-600', 'text-white', 'shadow-sm');
+          icon.className = 'fa-solid fa-check text-[10px] text-white';
+        } else {
+          btn.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-700');
+          btn.classList.remove('border-violet-600', 'bg-violet-600', 'text-white', 'shadow-sm');
+          icon.className = 'fa-solid fa-plus text-[10px] text-slate-400';
+        }
+      });
+    }
+
+    function setStarRating(stars) {
+      formState.rating = stars;
+      const labels = [
+        '',
+        '1 / 5 — Needs improvement',
+        '2 / 5 — Okay, needs more features',
+        '3 / 5 — Good idea',
+        '4 / 5 — Really like it!',
+        '5 / 5 — Love it! Would definitely use'
+      ];
+      document.getElementById('starLabel').textContent = labels[stars];
+      document.getElementById('starLabel').className = 'text-xs sm:text-sm font-bold text-amber-600';
+
+      document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+        if (idx < stars) {
+          btn.classList.remove('text-slate-300');
+          btn.classList.add('text-amber-400');
+        } else {
+          btn.classList.add('text-slate-300');
+          btn.classList.remove('text-amber-400');
+        }
+      });
+    }
+
+    function updateWtpDisplay(val) {
+      formState.wtp = Number(val);
+      document.getElementById('wtpDisplay').textContent = `${val} ₾`;
+    }
+
+    // =========================================================================
+    // FORM VALIDATION & SUBMISSION
+    // =========================================================================
+    function handleSurveySubmit(e) {
+      e.preventDefault();
+      const errorBox = document.getElementById('formErrorBox');
+      const errorText = document.getElementById('formErrorText');
+
+      // Validate required fields
+      const missing = [];
+      if (!formState.role) missing.push('your role/segment');
+      if (!formState.ageGroup) missing.push('age group');
+      if (!formState.rating) missing.push('star rating (1–5)');
+      if (!formState.intent) missing.push('whether you would use SnapBooth');
+      if (!formState.boothPref) missing.push('preferred booth setup');
+      if (!formState.priceVerdict) missing.push('opinion on prices');
+      if (!formState.packageChoice) missing.push('preferred package');
+
+      if (missing.length > 0) {
+        errorText.textContent = `Please select ${missing.slice(0, 3).join(', ')} before submitting.`;
+        errorBox.classList.remove('hidden');
+        errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      errorBox.classList.add('hidden');
+
+      const now = new Date();
+      const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const newEntry = {
+        id: 'resp-' + Date.now(),
+        timestamp,
+        role: formState.role,
+        ageGroup: formState.ageGroup,
+        rating: formState.rating,
+        features: formState.features.length ? [...formState.features] : ['Instant Physical Prints'],
+        intent: formState.intent,
+        boothPref: formState.boothPref,
+        priceVerdict: formState.priceVerdict,
+        packageChoice: formState.packageChoice,
+        wtp: formState.wtp,
+        comment: document.getElementById('openComment').value.trim(),
+        name: document.getElementById('leadName').value.trim() || 'Anonymous Respondent',
+        contact: document.getElementById('leadContact').value.trim()
+      };
+
+      const responses = getResponses();
+      responses.unshift(newEntry);
+      saveResponses(responses);
+
+      // Show Thank-You Screen
+      document.getElementById('validationForm').classList.add('hidden');
+      document.getElementById('thankYouCard').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetSurveyForm() {
+      formState.role = '';
+      formState.ageGroup = '';
+      formState.rating = 0;
+      formState.features = [];
+      formState.intent = '';
+      formState.boothPref = '';
+      formState.priceVerdict = '';
+      formState.packageChoice = '';
+      formState.wtp = 250;
+
+      document.getElementById('validationForm').reset();
+      document.getElementById('wtpSlider').value = 250;
+      updateWtpDisplay(250);
+      setStarRating(0);
+      document.getElementById('starLabel').textContent = 'Tap a star to rate (1–5)';
+      document.getElementById('starLabel').className = 'text-xs sm:text-sm font-semibold text-slate-500';
+      initFormControls();
+
+      document.getElementById('thankYouCard').classList.add('hidden');
+      document.getElementById('validationForm').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // LIVE ANALYTICS DASHBOARD RENDERING
+    // =========================================================================
+    function renderAnalytics() {
+      const responses = getResponses();
+      const total = responses.length;
+
+      // 1. KPIs
+      document.getElementById('kpiTotalResponses').textContent = total;
+
+      const avgRating = total
+        ? (responses.reduce((sum, r) => sum + Number(r.rating), 0) / total).toFixed(1)
+        : '0.0';
+      document.getElementById('kpiAvgRating').innerHTML = `${avgRating} <span class="text-sm font-semibold text-slate-400">/ 5</span>`;
+
+      const positiveCount = responses.filter(r => r.intent === 'Definitely Yes' || r.intent === 'Probably Yes').length;
+      const intentPct = total ? Math.round((positiveCount / total) * 100) : 0;
+      document.getElementById('kpiPurchaseIntent').textContent = `${intentPct}%`;
+
+      const avgWtp = total
+        ? Math.round(responses.reduce((sum, r) => sum + Number(r.wtp), 0) / total)
+        : 0;
+      document.getElementById('kpiAvgWtp').textContent = `${avgWtp} ₾`;
+
+      // 2. Price Perception Breakdown
+      const priceCategories = [
+        { label: 'Great Deal / Bargain', barClass: 'bg-emerald-500' },
+        { label: 'Fair & Reasonable', barClass: 'bg-indigo-600' },
+        { label: 'Slightly High', barClass: 'bg-amber-500' },
+        { label: 'Too Expensive', barClass: 'bg-rose-500' }
+      ];
+
+      document.getElementById('priceBreakdownBars').innerHTML = priceCategories.map(cat => {
+        const count = responses.filter(r => r.priceVerdict === cat.label).length;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-700">${cat.label}</span>
+              <span class="text-slate-900">${count} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${cat.barClass} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Most Popular Package Choice
+      const pkgList = [
+        { label: 'Student Package (250 ₾)', barClass: 'bg-sky-500' },
+        { label: 'Classic Event (350 ₾)', barClass: 'bg-rose-500' },
+        { label: 'Premium Event (450 ₾)', barClass: 'bg-violet-600' },
+        { label: 'Campus Walk-Up (5 ₾)', barClass: 'bg-amber-500' },
+        { label: 'None / Not Sure', barClass: 'bg-slate-400' }
+      ];
+
+      document.getElementById('packageBreakdownBars').innerHTML = pkgList.map(pkg => {
+        const count = responses.filter(r => r.packageChoice === pkg.label).length;
+        const pct = total ? Math.round((count / total) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-700">${pkg.label}</span>
+              <span class="text-slate-900">${count} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${pkg.barClass} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4. Top Valued Features
+      const featureCounts = FEATURES.map(f => ({
+        name: f,
+        count: responses.filter(r => Array.isArray(r.features) && r.features.includes(f)).length
+      })).sort((a, b) => b.count - a.count);
+
+      document.getElementById('featureBreakdownBars').innerHTML = featureCounts.map(fc => {
+        const pct = total ? Math.round((fc.count / total) * 100) : 0;
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold">
+              <span class="text-slate-700">${fc.name}</span>
+              <span class="text-indigo-600">${fc.count} votes (${pct}%)</span>
+            </div>
+            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="bg-gradient-to-r from-indigo-600 to-rose-500 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 5. Respondent Segments
+      document.getElementById('segmentBreakdownList').innerHTML = ROLES.map(r => {
+        const count = responses.filter(item => item.role === r.label).length;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs">
+            <span class="font-medium text-slate-700 flex items-center gap-2">
+              <i class="fa-solid ${r.icon} text-indigo-500 w-4 text-center"></i>
+              ${r.label}
+            </span>
+            <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 font-bold text-slate-900">${count}</span>
+          </div>
+        `;
+      }).join('');
+
+      // 6. Recent Written Comments Feed
+      const withComments = responses.filter(r => r.comment && r.comment.trim().length > 0);
+      document.getElementById('commentsFeed').innerHTML = withComments.length
+        ? withComments.map(r => `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-3">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-bold">
+                  ${r.role} (${r.ageGroup})
+                </span>
+                <span class="text-xs font-bold text-amber-500">
+                  ${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}
+                </span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">“${escapeHtml(r.comment)}”</p>
+            </div>
+            <div class="pt-2 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Price view: <strong class="text-slate-700">${r.priceVerdict}</strong></span>
+              <span>WTP (2h): <strong class="text-indigo-600">${r.wtp} ₾</strong></span>
+            </div>
+          </div>
+        `).join('')
+        : `<p class="text-xs text-slate-500 col-span-2">No written comments yet.</p>`;
+    }
+
+    // =========================================================================
+    // CSV EXPORT & DEMO DATA RESET
+    // =========================================================================
+    function exportResponsesCSV() {
+      const responses = getResponses();
+      const headers = [
+        'Timestamp',
+        'Role_Segment',
+        'Age_Group',
+        'Website_Rating_1to5',
+        'Purchase_Intent',
+        'Booth_Preference',
+        'Price_Perception',
+        'Preferred_Package',
+        'Willingness_To_Pay_GEL',
+        'Valued_Features',
+        'Comment',
+        'Respondent_Name',
+        'Contact'
+      ];
+
+      const rows = responses.map(r => [
+        r.timestamp,
+        r.role,
+        r.ageGroup,
+        r.rating,
+        r.intent,
+        r.boothPref,
+        r.priceVerdict,
+        r.packageChoice,
+        r.wtp,
+        Array.isArray(r.features) ? r.features.join('; ') : '',
+        (r.comment || '').replace(/"/g, '""'),
+        (r.name || '').replace(/"/g, '""'),
+        (r.contact || '').replace(/"/g, '""')
+      ].map(val => `"${val}"`).join(','));
+
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `SnapBooth_Kutaisi_Market_Validation_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Exported CSV file for your class report!');
+    }
+
+    function confirmResetDemoData() {
+      document.getElementById('resetConfirmBanner').classList.remove('hidden');
+    }
+
+    function executeResetDemoData() {
+      saveResponses([...DEFAULT_RESPONSES]);
+      document.getElementById('resetConfirmBanner').classList.add('hidden');
+      renderAnalytics();
+      showToast('Demo data restored to original 8 Kutaisi responses.');
+    }
+
+    // =========================================================================
+    // MODE SWITCHING & UTILITIES
+    // =========================================================================
+    function switchMode(mode) {
+      const surveyView = document.getElementById('view-survey');
+      const resultsView = document.getElementById('view-results');
+      const surveyBtn = document.getElementById('modeBtn-survey');
+      const resultsBtn = document.getElementById('modeBtn-results');
+
+      if (mode === 'survey') {
+        surveyView.classList.remove('hidden');
+        resultsView.classList.add('hidden');
+        surveyBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition';
+        resultsBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+      } else {
+        surveyView.classList.add('hidden');
+        resultsView.classList.remove('hidden');
+        resultsBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm flex items-center justify-center gap-1.5 transition';
+        surveyBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center justify-center gap-1.5 transition';
+        renderAnalytics();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPromoCode() {
+      const temp = document.createElement('input');
+      temp.value = 'KUTAISI15';
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast('Promo code KUTAISI15 copied!');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      initFormControls();
+      updateHeaderBadge();
+      renderAnalytics();
+    });
+  </script>
+</body>
+</html>
